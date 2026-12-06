@@ -25,7 +25,6 @@ public class UpdateWindow : Window
     private bool _scrollToTop = false;
     private float _closeButtonWidth => 310f * ImGuiHelpers.GlobalScale;
 
-    private readonly List<string> _supporters = [];
     private readonly List<string> _contributors = [];
     private readonly ChangelogFile _changelogFile;
 
@@ -43,17 +42,7 @@ public class UpdateWindow : Window
 
         string? line;
 
-        var kofiStream = ResourceProvider.Instance.GetRawResourceStream("Changelog.kofi.txt");
-        var patreonStream = ResourceProvider.Instance.GetRawResourceStream("Changelog.patreon.txt");
         var contributorsStream = ResourceProvider.Instance.GetRawResourceStream("Changelog.contributors.txt");
-
-        using var streamReader = new StreamReader(kofiStream, Encoding.UTF8, true, 128);
-        while((line = streamReader.ReadLine()) is not null)
-            _supporters.Add(line);
-
-        using var streamReader2 = new StreamReader(patreonStream, Encoding.UTF8, true, 128);
-        while((line = streamReader2.ReadLine()) is not null)
-            _supporters.Add(line);
 
         using var streamReader3 = new StreamReader(contributorsStream, Encoding.UTF8, true, 128);
         while((line = streamReader3.ReadLine()) is not null)
@@ -124,15 +113,10 @@ public class UpdateWindow : Window
         ImGui.Separator();
 
         // Buttons
-        var segmentSize = ImGui.GetWindowSize().X / 4.15f;
+        var segmentSize = ImGui.GetWindowSize().X / 3.1f;
         var buttonSize = new Vector2(segmentSize, ImGui.GetTextLineHeight() * 1.7f);
 
         ImGui.SetCursorPosY(ImGui.GetCursorPosY() + 10);
-
-        using(ImRaii.PushColor(ImGuiCol.Button, new Vector4(0, 224, 148, 200) / 255))
-            if(ImGui.Button("Support on KoFi", buttonSize))
-                Process.Start(new ProcessStartInfo { FileName = "https://ko-fi.com/minmoosexiv", UseShellExecute = true });
-        ImGui.SameLine();
 
         using(ImRaii.PushColor(ImGuiCol.Button, new Vector4(65, 90, 240, 200) / 255))
             if(ImGui.Button("Brio Community Discord", buttonSize))
@@ -156,7 +140,7 @@ public class UpdateWindow : Window
         ImBrio.VerticalPadding(10);
 
         // Selector
-        ImBrio.ButtonSelectorStrip("brio_changelog_selector", new Vector2(ImBrio.GetRemainingWidth(), ImBrio.GetLineHeight()), ref selected, [" Changelog ", "Supporters & Contributors"]);
+        ImBrio.ButtonSelectorStrip("brio_changelog_selector", new Vector2(ImBrio.GetRemainingWidth(), ImBrio.GetLineHeight()), ref selected, [" Changelog ", "Contributors"]);
 
         if(selected == 0)
         {
@@ -191,7 +175,7 @@ public class UpdateWindow : Window
             ImGui.Text("Maintained & Developed by: Minmoose. Originally Developed by: Asgard. Happy Posing!");
             ImBrio.VerticalPadding(10);
 
-            DrawSupporters();
+            DrawContributors();
         }
 
         ImGui.SetCursorPosX((ImGui.GetWindowSize().Y - _closeButtonWidth) / 2);
@@ -238,34 +222,16 @@ public class UpdateWindow : Window
         }
     }
 
-    public void DrawSupporters()
+    public void DrawContributors()
     {
-        var slotSizes = ImGui.GetContentRegionAvail() / new Vector2(2, .8f);
+        var slotSizes = ImGui.GetContentRegionAvail() / new Vector2(1, .8f);
         slotSizes.Y -= 144 * ImGuiHelpers.GlobalScale;
 
-        using(var leftGearGroup = ImRaii.Child("leftGroup", slotSizes))
+        using(var contributorsGroup = ImRaii.Child("contributorsGroup", slotSizes))
         {
-            if(leftGearGroup.Success)
+            if(contributorsGroup.Success)
             {
                 ImGui.Text("An enormous thank you to the following,");
-                ImGui.Text("people for their support on KoFi / Patreon!");
-
-                ImBrio.VerticalPadding(5);
-
-                foreach(var item in _supporters)
-                {
-                    ImGui.BulletText(item);
-                }
-            }
-        }
-
-        ImGui.SameLine();
-
-        using(var rightGearGroup = ImRaii.Child("rightGroup", slotSizes))
-        {
-            if(rightGearGroup.Success)
-            {
-                ImGui.Text("And another enormous thank you to the following,");
                 ImGui.Text("people for their contributions to Brio!");
 
                 ImBrio.VerticalPadding(5);
