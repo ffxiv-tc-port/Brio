@@ -619,9 +619,24 @@ public class BrioIPCService : IDisposable
         return false;
     }
 
+    // 只在框架執行緒讀寫（經 _ipcGate）。
+    private bool _freezePhysicsDeniedLogged;
+
     public bool FreezePhysics_Impl()
     {
         if(_gPoseService.IsGPosing == false) return false;
+
+        // 拒絕沿用端點既有的失敗回傳 false;端點名稱與型別不變。
+        if(_configurationService.Configuration.IPC.AllowFreezePhysicsIPC == false)
+        {
+            if(_freezePhysicsDeniedLogged == false)
+            {
+                _freezePhysicsDeniedLogged = true;
+                Brio.Log.Information($"別的插件呼叫 {FreezePhysics_IPCName} 要凍結物理,被設定「允許別的插件凍結物理」(預設關)擋下,未做記憶體修補。本次載入只記這一次。");
+            }
+
+            return false;
+        }
 
         return _physicsService.FreezeEnable();
     }

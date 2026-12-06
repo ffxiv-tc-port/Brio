@@ -1,4 +1,5 @@
 using Brio.Config;
+using Brio.Game.Posing;
 using Brio.Input;
 using Brio.IPC;
 using Brio.Resources;
@@ -376,6 +377,16 @@ public class SettingsWindow : Window
                 _configurationService.ApplyChange();
             }
             ImGui.Text($"Brio IPC Status: {(_brioIPCService.IsIPCEnabled ? "Active" : "Inactive")}");
+
+            bool allowFreezePhysicsIpc = _configurationService.Configuration.IPC.AllowFreezePhysicsIPC;
+            if(ImGui.Checkbox("允許別的插件凍結物理（記憶體修補）", ref allowFreezePhysicsIpc))
+            {
+                _configurationService.Configuration.IPC.AllowFreezePhysicsIPC = allowFreezePhysicsIpc;
+                _configurationService.ApplyChange();
+            }
+            ImBrio.AttachToolTip("開啟後,別的插件可以經由 IPC(Brio.FreezePhysics)在集體動作中凍結物理。\n" +
+                "關閉時這個呼叫一律被拒絕(回傳失敗),Brio 自己的「Freeze Physics」按鈕不受影響。"
+                + ImBrio.TooltipSeparator + PhysicsService.TcPatchWarning);
 
             bool enableWebApi = _configurationService.Configuration.IPC.AllowWebAPI;
             if(ImGui.Checkbox("Enable Brio API", ref enableWebApi))
