@@ -32,6 +32,7 @@ using Brio.Config;
 using Brio.Entities;
 using Brio.Entities.Actor;
 using Brio.Files.Converters;
+using Brio.UI;
 using Brio.Game.Actor.Appearance;
 using Brio.Game.Posing;
 using Brio.Library.Sources;
@@ -65,7 +66,7 @@ public class CMToolPoseFileInfo : AppliableActorFileInfoBase<CMToolPoseFile>
 
     public override void DrawActions(FileEntry fileEntry, bool isModal)
     {
-        if(ImBrio.Button("##cmpose_import_options_action", FontAwesomeIcon.Cog, new Vector2(25, 0), tooltip: "Import Options"))
+        if(ImBrio.Button("##cmpose_import_options_action", FontAwesomeIcon.Cog, new Vector2(UiScale.Px(25), 0), tooltip: "Import Options"))
         {
             ImGui.OpenPopup("import_options_popup_lib");
         }

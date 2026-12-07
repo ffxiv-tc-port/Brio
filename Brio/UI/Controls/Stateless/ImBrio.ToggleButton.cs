@@ -18,7 +18,7 @@ public static partial class ImBrio
         {
             using(ImRaii.PushStyle(ImGuiStyleVar.ChildRounding, ImGui.GetStyle().FrameRounding))
             {
-                using var child = ImRaii.Child($"###{label}_child", new Vector2((size - 2.3f), 25 * ImGuiHelpers.GlobalScale), false, ImGuiWindowFlags.NoScrollbar);
+                using var child = ImRaii.Child($"###{label}_child", new Vector2((size - 2.3f), UiScale.Px(25)), false, ImGuiWindowFlags.NoScrollbar);
 
                 if(child.Success)
                 {

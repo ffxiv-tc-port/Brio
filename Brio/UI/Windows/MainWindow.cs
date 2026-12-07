@@ -64,11 +64,12 @@ public class MainWindow : Window, IDisposable
         _autoSaveService = autoSaveService;
         _mCDFService = mCDFService;
 
-        SizeConstraints = new WindowSizeConstraints
-        {
-            MaximumSize = new Vector2(280, 1200),
-            MinimumSize = new Vector2(280, 200)
-        };
+    }
+
+    public override void PreDraw()
+    {
+        SizeConstraints = UiScale.WindowConstraints(new(280, 200), new(280, 1200));
+        base.PreDraw();
     }
 
     public override void Draw()
@@ -112,7 +113,7 @@ public class MainWindow : Window, IDisposable
 
     private void DrawHeaderButtons()
     {
-        float buttonWidths = 25 * ImGuiHelpers.GlobalScale;
+        float buttonWidths = UiScale.Px(25);
         float line1FinalWidth = ImBrio.GetRemainingWidth() - ((buttonWidths * 2) + (ImGui.GetStyle().ItemSpacing.X * 2) + ImGui.GetStyle().WindowBorderSize);
 
         float line1Width = (line1FinalWidth / 2) - 3;

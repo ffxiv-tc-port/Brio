@@ -43,13 +43,14 @@ public class ActorAppearanceWindow : Window, IDisposable
         _extendedAppearanceEditor = new();
         _modelShaderEditor = new();
 
-        SizeConstraints = new WindowSizeConstraints
-        {
-            MinimumSize = new Vector2(500, 610),
-            MaximumSize = new Vector2(1200, 1100)
-        };
 
         _gPoseService.OnGPoseStateChange += OnGPoseStateChanged;
+    }
+
+    public override void PreDraw()
+    {
+        SizeConstraints = UiScale.WindowConstraints(new(500, 610), new(1200, 1100));
+        base.PreDraw();
     }
 
     public override bool DrawConditions()

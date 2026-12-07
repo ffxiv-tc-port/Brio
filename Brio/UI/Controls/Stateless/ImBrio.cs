@@ -28,7 +28,7 @@ public static partial class ImBrio
     [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
     public static bool FontIconButton(FontAwesomeIcon icon)
     {
-        return FontIconButton(icon, new(25 * ImGuiHelpers.GlobalScale));
+        return FontIconButton(icon, new(UiScale.Px(25)));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
@@ -60,7 +60,7 @@ public static partial class ImBrio
 
         using(ImRaii.PushFont(UiBuilder.IconFont))
         {
-            if(ImGui.Button($"{icon.ToIconString()}###{id}", new Vector2(25 * ImGuiHelpers.GlobalScale)))
+            if(ImGui.Button($"{icon.ToIconString()}###{id}", new Vector2(UiScale.Px(25))))
                 wasClicked = true;
         }
 
@@ -101,7 +101,7 @@ public static partial class ImBrio
 
         using(ImRaii.PushFont(UiBuilder.IconFont))
         {
-            if(ImGui.Button($"{icon.ToIconString()}###{id}", size.Value * ImGuiHelpers.GlobalScale))
+            if(ImGui.Button($"{icon.ToIconString()}###{id}", UiScale.Px(size.Value)))
                 wasClicked = true;
         }
 
@@ -132,7 +132,7 @@ public static partial class ImBrio
         bool clicked;
 
         // for consistency, hard-code this
-        float iconWidth = 40;
+        float iconWidth = UiScale.Px(40);
         float textWidth = ImGui.CalcTextSize(label).X;
         float innerWidth = iconWidth + ImGui.GetStyle().ItemInnerSpacing.X + textWidth;
         float neededWidth = innerWidth + (ImGui.GetStyle().FramePadding.X * 2);
@@ -195,7 +195,7 @@ public static partial class ImBrio
         if(isToggled)
             ImGui.PushStyleColor(ImGuiCol.Button, toggledColor);
 
-        bool clicked = ImGui.Button(lable, size * ImGuiHelpers.GlobalScale);
+        bool clicked = ImGui.Button(lable, UiScale.Px(size));
 
         if(isToggled)
             ImGui.PopStyleColor();
@@ -225,7 +225,7 @@ public static partial class ImBrio
 
         using(ImRaii.PushFont(UiBuilder.IconFont))
         {
-            if(ImGui.Button($"{icon.ToIconString()}###{id}", size * ImGuiHelpers.GlobalScale))
+            if(ImGui.Button($"{icon.ToIconString()}###{id}", UiScale.Px(size)))
                 clicked = true;
         }
 
@@ -371,11 +371,11 @@ public static partial class ImBrio
     [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
     public static void VerticalPadding(float leng)
     {
-        ImGui.SetCursorPosY(ImGui.GetCursorPosY() + leng * ImGuiHelpers.GlobalScale);
+        ImGui.SetCursorPosY(ImGui.GetCursorPosY() + UiScale.Px(leng));
     }
     [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
     public static void HorizontalPadding(float leng)
     {
-        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + leng * ImGuiHelpers.GlobalScale);
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + UiScale.Px(leng));
     }
 }

@@ -22,17 +22,17 @@ public class LightEditor
         {
             using(ImRaii.PushColor(ImGuiCol.Button, UIConstants.Transparent))
             {
-                if(ImGui.Button("Spawn Spot Light"u8, new(125 * ImGuiHelpers.GlobalScale, 0)))
+                if(ImGui.Button("Spawn Spot Light"u8, new(UiScale.Px(125), 0)))
                 {
                     lightingService.SpawnLight(LightType.SpotLight);
                 }
 
-                if(ImGui.Button("Spawn Point Light"u8, new(125 * ImGuiHelpers.GlobalScale, 0)))
+                if(ImGui.Button("Spawn Point Light"u8, new(UiScale.Px(125), 0)))
                 {
                     lightingService.SpawnLight(LightType.AreaLight);
                 }
 
-                if(ImGui.Button("Spawn Flat Light"u8, new(125 * ImGuiHelpers.GlobalScale, 0)))
+                if(ImGui.Button("Spawn Flat Light"u8, new(UiScale.Px(125), 0)))
                 {
                     lightingService.SpawnLight(LightType.FlatLight);
                 }
@@ -285,7 +285,7 @@ public class LightEditor
         var light = Capability.GameLight.GameLight != null ? Capability.GameLight.GameLight->LightRenderObject : null;
         if(light == null) return;
 
-        using var child1 = ImRaii.Child("LightPropertiesChild", new Vector2(0, (35 * 3) * ImGuiHelpers.GlobalScale), true);
+        using var child1 = ImRaii.Child("LightPropertiesChild", new Vector2(0, UiScale.Px(35 * 3)), true);
         if(child1.Success)
         {
             bool didChange = false;

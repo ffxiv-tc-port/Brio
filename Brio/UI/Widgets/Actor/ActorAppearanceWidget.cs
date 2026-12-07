@@ -32,14 +32,14 @@ public class ActorAppearanceWidget(ActorAppearanceCapability capability) : Widge
         if(Capability.Actor.IsProp)
         {
             DrawPropLoadAppearance();
-            using var child1 = ImRaii.Child($"###appearance_child", new Vector2(0, 33 * ImGuiHelpers.GlobalScale), true);
+            using var child1 = ImRaii.Child($"###appearance_child", new Vector2(0, UiScale.Px(33)), true);
             if(child1.Success)
                 AppearanceEditorCommon.DrawPenumbraCollectionSwitcher(Capability);
         }
         else
         {
             DrawLoadAppearance();
-            float size = (34 * ((Capability.HasCustomizePlusIntegration ? 1 : 0) + (Capability.HasPenumbraIntegration ? 1 : 0) + (Capability.HasGlamourerIntegration ? 1 : 0))) * ImGuiHelpers.GlobalScale;
+            float size = UiScale.Px(34 * ((Capability.HasCustomizePlusIntegration ? 1 : 0) + (Capability.HasPenumbraIntegration ? 1 : 0) + (Capability.HasGlamourerIntegration ? 1 : 0)));
 
             if(size != 0)
             {

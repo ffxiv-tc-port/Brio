@@ -53,7 +53,7 @@ public static partial class ImBrio
             step *= 10;
 
 
-        if(ImGui.Button($"◀##{label}_decrease", new Vector2(25 * ImGuiHelpers.GlobalScale)))
+        if(ImGui.Button($"◀##{label}_decrease", new Vector2(UiScale.Px(25))))
         {
             value -= isAngle ? step * MathHelpers.DegreesToRadians : step;
             changed = true;
@@ -92,7 +92,7 @@ public static partial class ImBrio
         }
 
         ImGui.SameLine();
-        if(ImGui.Button($"▶##{label}_increase", new Vector2(25 * ImGuiHelpers.GlobalScale)))
+        if(ImGui.Button($"▶##{label}_increase", new Vector2(UiScale.Px(25))))
         {
             value += isAngle ? step * MathHelpers.DegreesToRadians : step;
             changed = true;

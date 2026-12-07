@@ -75,7 +75,7 @@ public class PosingTransformEditor
                     {
                         ImGui.SameLine();
 
-                        PosingEditorCommon.DrawIKSelect(posingCapability, new Vector2(25 * ImGuiHelpers.GlobalScale));
+                        PosingEditorCommon.DrawIKSelect(posingCapability, new Vector2(UiScale.Px(25)));
 
                         ImGui.SameLine();
 

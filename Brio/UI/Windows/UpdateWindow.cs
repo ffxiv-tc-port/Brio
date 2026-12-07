@@ -23,7 +23,7 @@ public class UpdateWindow : Window
     // Some code found here is inspired by CharacterSelect+
 
     private bool _scrollToTop = false;
-    private float _closeButtonWidth => 310f * ImGuiHelpers.GlobalScale;
+    private float _closeButtonWidth => UiScale.Px(310f);
 
     private readonly List<string> _contributors = [];
     private readonly ChangelogFile _changelogFile;
@@ -32,7 +32,6 @@ public class UpdateWindow : Window
     {
         Namespace = "brio_welcomewindow_namespace";
 
-        Size = new Vector2(710, 745);
 
         ShowCloseButton = false;
         AllowClickthrough = false;
@@ -68,6 +67,7 @@ public class UpdateWindow : Window
     }
     public override void PreDraw()
     {
+        Size = UiScale.WindowPx(new Vector2(710, 745));
         ImGui.SetNextWindowPos(new Vector2((ImGui.GetIO().DisplaySize.X - Size!.Value.X) / 2, (ImGui.GetIO().DisplaySize.Y - Size!.Value.Y) / 2), ImGuiCond.Appearing);
 
         base.PreDraw();
@@ -81,8 +81,8 @@ public class UpdateWindow : Window
         var windowPos = ImGui.GetWindowPos();
         var windowPadding = ImGui.GetStyle().WindowPadding;
 
-        var headerWidth = 1000f - (windowPadding.X * 2 * ImGuiHelpers.GlobalScale);
-        var headerHeight = 500f * ImGuiHelpers.GlobalScale;
+        var headerWidth = 1000f - (windowPadding.X * 2 * UiScale.Factor);
+        var headerHeight = UiScale.Px(500f);
 
         var headerStart = windowPos - new Vector2(-1, 0);
 
@@ -92,7 +92,7 @@ public class UpdateWindow : Window
 
         // Calculate scaling to fill width and maintain aspect ratio
         var imageAspect = (float)image.Width / image.Height;
-        var scaledWidth = headerWidth / 1.4f * ImGuiHelpers.GlobalScale;
+        var scaledWidth = headerWidth / 1.4f * UiScale.Factor;
         var scaledHeight = scaledWidth / imageAspect;
 
         var imagePos = headerStart;
@@ -145,7 +145,7 @@ public class UpdateWindow : Window
         if(selected == 0)
         {
             using(ImRaii.PushColor(ImGuiCol.ChildBg, 0))
-            using(var c = ImRaii.Child("###brio_changelog", new Vector2(ImGui.GetWindowHeight() - 55 * ImGuiHelpers.GlobalScale, ImBrio.GetRemainingHeight() - 44), false,
+            using(var c = ImRaii.Child("###brio_changelog", new Vector2(ImGui.GetWindowHeight() - UiScale.Px(55), ImBrio.GetRemainingHeight() - 44), false,
                 Flags = ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoCollapse))
                 if(c.Success)
                 {
@@ -225,7 +225,7 @@ public class UpdateWindow : Window
     public void DrawContributors()
     {
         var slotSizes = ImGui.GetContentRegionAvail() / new Vector2(1, .8f);
-        slotSizes.Y -= 144 * ImGuiHelpers.GlobalScale;
+        slotSizes.Y -= UiScale.Px(144);
 
         using(var contributorsGroup = ImRaii.Child("contributorsGroup", slotSizes))
         {

@@ -147,7 +147,7 @@ public static class LibrarySourcesEditor
 
         if(isEditing && selectedItem is not null)
         {
-            ImGui.SetNextWindowSize(new(450, 200));
+            ImGui.SetNextWindowSize(UiScale.Px(new Vector2(450, 200)));
 
             if(isItemEditorOpen && isFolderDialogOpen)
             {
@@ -158,8 +158,9 @@ public static class LibrarySourcesEditor
                 ImGui.OpenPopup("###settings_edit_source");
             }
 
-            ImGui.SetNextWindowSizeConstraints(MinimumSize, MinimumSize);
-            ImGui.SetNextWindowPos(new Vector2((ImGui.GetIO().DisplaySize.X / 2) - (MinimumSize.X / 2), (ImGui.GetIO().DisplaySize.Y / 2) - (MinimumSize.Y / 2)));
+            var minimumSize = UiScale.Px(MinimumSize);
+            ImGui.SetNextWindowSizeConstraints(minimumSize, minimumSize);
+            ImGui.SetNextWindowPos(new Vector2((ImGui.GetIO().DisplaySize.X / 2) - (minimumSize.X / 2), (ImGui.GetIO().DisplaySize.Y / 2) - (minimumSize.Y / 2)));
 
             using(var popup = ImRaii.PopupModal("###settings_edit_source", ref isItemEditorOpen, ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoTitleBar))
             {
@@ -183,7 +184,7 @@ public static class LibrarySourcesEditor
                         fileSource.Path = path;
                     }
 
-                    if(ImGui.Button("Browse for Folder", new(120, 0)))
+                    if(ImGui.Button("Browse for Folder", new(UiScale.Px(120), 0)))
                     {
                         isItemEditorOpen = false;
                         isFolderDialogOpen = true;
@@ -215,7 +216,7 @@ public static class LibrarySourcesEditor
                         if(string.IsNullOrEmpty(fileSource.Path))
                             ImGui.BeginDisabled();
 
-                        if(ImGui.Button("Save", new(100, 0)))
+                        if(ImGui.Button("Save", new(UiScale.Px(100), 0)))
                         {
                             config.AddSource(selectedItem);
 
@@ -231,7 +232,7 @@ public static class LibrarySourcesEditor
 
                         ImGui.SameLine();
 
-                        if(ImGui.Button("Cancel", new(100, 0)))
+                        if(ImGui.Button("Cancel", new(UiScale.Px(100), 0)))
                         {
                             ClosePopUp();
                         }
@@ -240,7 +241,7 @@ public static class LibrarySourcesEditor
                     {
                         ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ImBrio.GetRemainingWidth() - 110);
 
-                        if(ImGui.Button("OK", new(100, 0)))
+                        if(ImGui.Button("OK", new(UiScale.Px(100), 0)))
                         {
                             HasSourcesChanged = true;
 

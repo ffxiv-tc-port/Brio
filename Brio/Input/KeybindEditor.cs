@@ -1,4 +1,5 @@
 ﻿using Brio.Config;
+using Brio.UI;
 using Brio.UI.Controls.Stateless;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Game.ClientState.Keys;
@@ -123,7 +124,7 @@ public static class KeybindEditor
         // Key
         ImGui.SameLine();
         int currentIndex = virtualKeys.IndexOf(keyBind.Key);
-        ImGui.SetNextItemWidth(100);
+        ImGui.SetNextItemWidth(UiScale.Px(100));
         if(ImGui.Combo(label, ref currentIndex, virtualKeyNames, virtualKeyNames.Length))
         {
             keyBind.Key = virtualKeys[currentIndex];

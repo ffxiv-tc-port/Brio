@@ -43,7 +43,6 @@ public class SettingsWindow : Window
         _brioIPCService = brioIPCService;
         _customizePlusService = customizePlusService;
 
-        Size = new Vector2(500, 550);
     }
 
     private bool _isModal = false;
@@ -62,6 +61,7 @@ public class SettingsWindow : Window
 
     public override void PreDraw()
     {
+        Size = UiScale.WindowPx(new Vector2(500, 550));
         ImGui.SetNextWindowPos(new Vector2((ImGui.GetIO().DisplaySize.X - Size!.Value.X) / 2, (ImGui.GetIO().DisplaySize.Y - Size!.Value.Y) / 2), ImGuiCond.Appearing);
 
         base.PreDraw();
@@ -84,7 +84,7 @@ public class SettingsWindow : Window
             {
                 DrawLibrarySection();
 
-                if(ImBrio.Button("關閉", FontAwesomeIcon.Times, new Vector2(100, 0)))
+                if(ImBrio.Button("關閉", FontAwesomeIcon.Times, new Vector2(UiScale.Px(100), 0)))
                 {
                     IsOpen = false;
                 }
@@ -692,7 +692,7 @@ public class SettingsWindow : Window
 
             using(ImRaii.Disabled(!resetSettings))
             {
-                if(ImGui.Button("Reset Settings to Default", new(170 * ImGuiHelpers.GlobalScale, 0)))
+                if(ImGui.Button("Reset Settings to Default", new(UiScale.Px(170), 0)))
                 {
                     _configurationService.Reset();
                     resetSettings = false;

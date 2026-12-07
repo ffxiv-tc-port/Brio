@@ -18,12 +18,12 @@ public class MCDFWindow : Window
 
         _configurationService = configurationService;
 
-        WindowSizeConstraints constraints = new()
-        {
-            MinimumSize = new(600, 400),
-            MaximumSize = new(785, 435)
-        };
-        this.SizeConstraints = constraints;
+    }
+
+    public override void PreDraw()
+    {
+        SizeConstraints = UiScale.WindowConstraints(new(600, 400), new(785, 435));
+        base.PreDraw();
     }
 
     public override void Draw()

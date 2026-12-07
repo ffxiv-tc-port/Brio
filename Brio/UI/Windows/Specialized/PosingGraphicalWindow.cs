@@ -87,9 +87,9 @@ public class PosingGraphicalWindow : Window, IDisposable
 
     public unsafe override void PreDraw()
     {
-        ImGui.SetNextWindowSize(new Vector2(1200, 600), ImGuiCond.FirstUseEver);
+        ImGui.SetNextWindowSize(UiScale.Px(new Vector2(1200, 600)), ImGuiCond.FirstUseEver);
 
-        ImGui.SetNextWindowSizeConstraints(new Vector2(900, 450), new Vector2(4800, 2400), (x) =>
+        ImGui.SetNextWindowSizeConstraints(UiScale.Px(new Vector2(900, 450)), UiScale.Px(new Vector2(4800, 2400)), (x) =>
         {
             x->DesiredSize.X = MathF.Max(x->DesiredSize.X, x->DesiredSize.Y);
             x->DesiredSize.Y = x->DesiredSize.X * 0.5f;

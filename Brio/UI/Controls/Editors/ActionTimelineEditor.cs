@@ -91,9 +91,9 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
 
         ImGui.SameLine();
 
-        ImBrio.RightAlign(100 * ImGuiHelpers.GlobalScale, 1);
+        ImBrio.RightAlign(UiScale.Px(100), 1);
 
-        if(ImGui.Button("Actors  ▼", new Vector2(70, 25) * ImGuiHelpers.GlobalScale))
+        if(ImGui.Button("Actors  ▼", UiScale.Px(new Vector2(70, 25))))
         {
             ImGui.OpenPopup("animation_control");
         }
@@ -113,7 +113,7 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
         {
             ImBrio.VerticalPadding(2);
 
-            if(ImGui.Button("Freeze All Actors", new Vector2(150, 0)))
+            if(ImGui.Button("Freeze All Actors", new Vector2(UiScale.Px(150), 0)))
             {
                 foreach(var actor in _entityManager.TryGetAllActors())
                 {
@@ -132,7 +132,7 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
 
             ImBrio.VerticalPadding(2);
 
-            if(ImGui.Button("Un-Freeze All Actors", new Vector2(150, 0)))
+            if(ImGui.Button("Un-Freeze All Actors", new Vector2(UiScale.Px(150), 0)))
             {
                 foreach(var actor in _entityManager.TryGetAllActors())
                 {
@@ -151,7 +151,7 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
 
             ImBrio.VerticalPadding(2);
 
-            if(ImGui.Button("Play all Animations", new Vector2(150, 0)))
+            if(ImGui.Button("Play all Animations", new Vector2(UiScale.Px(150), 0)))
             {
                 foreach(var actor in _entityManager.TryGetAllActors())
                 {
@@ -167,7 +167,7 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
 
             ImBrio.VerticalPadding(2);
 
-            if(ImGui.Button("Stop all Animations", new Vector2(150, 0)))
+            if(ImGui.Button("Stop all Animations", new Vector2(UiScale.Px(150), 0)))
             {
                 foreach(var actor in _entityManager.TryGetAllActors())
                 {

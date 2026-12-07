@@ -92,11 +92,11 @@ public class EntityHierarchyView(EntityManager entityManager, GPoseService gPose
                 float width = buttonWidth;
 
                 if(entity.ContextButtonCount >= 1)
-                    width -= (33 * ImGuiHelpers.GlobalScale * entity.ContextButtonCount);
+                    width -= (UiScale.Px(33) * entity.ContextButtonCount);
                 else
                     width -= 5;
 
-                if(ImGui.Button($"###{entity.Id}_invs_button", new(width, 24 * ImGuiHelpers.GlobalScale)))
+                if(ImGui.Button($"###{entity.Id}_invs_button", new(width, UiScale.Px(24))))
                 {
                     var io = ImGui.GetIO();
 
@@ -145,7 +145,7 @@ public class EntityHierarchyView(EntityManager entityManager, GPoseService gPose
             {
                 using(ImRaii.Disabled(true))
                 {
-                    ImGui.Button($"###tab_{entity.Id}", new Vector2(8 * ImGuiHelpers.GlobalScale, 24 * ImGuiHelpers.GlobalScale));
+                    ImGui.Button($"###tab_{entity.Id}", new Vector2(UiScale.Px(8), UiScale.Px(24)));
                 }
             }
         }

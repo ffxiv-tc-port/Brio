@@ -31,11 +31,12 @@ public class PosingTransformWindow : Window
         _cameraService = cameraService;
         _posingService = posingService;
 
-        SizeConstraints = new WindowSizeConstraints
-        {
-            MaximumSize = new Vector2(350, 850),
-            MinimumSize = new Vector2(200, 150)
-        };
+    }
+
+    public override void PreDraw()
+    {
+        SizeConstraints = UiScale.WindowConstraints(new(200, 150), new(350, 850));
+        base.PreDraw();
     }
 
     public override bool DrawConditions()

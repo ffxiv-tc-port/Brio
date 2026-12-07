@@ -26,19 +26,19 @@ public class ActorEditor
         {
             using(ImRaii.PushColor(ImGuiCol.Button, UIConstants.Transparent))
             {
-                if(ImGui.Button("Spawn Actor"u8, new(155 * ImGuiHelpers.GlobalScale, 0)))
+                if(ImGui.Button("Spawn Actor"u8, new(UiScale.Px(155), 0)))
                 {
                     actorContainerCapability.CreateCharacter(false, true, forceSpawnActorWithoutCompanion: true);
                 }
 
-                if(ImGui.Button("Spawn Actor with Slot"u8, new(155 * ImGuiHelpers.GlobalScale, 0)))
+                if(ImGui.Button("Spawn Actor with Slot"u8, new(UiScale.Px(155), 0)))
                 {
                     actorContainerCapability.CreateCharacter(true, true);
                 }
 
                 ImGui.Separator();
 
-                if(ImGui.Button("Spawn Prop"u8, new(155 * ImGuiHelpers.GlobalScale, 0)))
+                if(ImGui.Button("Spawn Prop"u8, new(UiScale.Px(155), 0)))
                 {
                     actorContainerCapability.CreateProp(true);
                 }

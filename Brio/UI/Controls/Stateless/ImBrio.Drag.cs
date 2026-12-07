@@ -33,7 +33,7 @@ public static partial class ImBrio
             {
                 using(ImRaii.PushColor(ImGuiCol.Button, UIConstants.Transparent))
                 {
-                    if(Button($"{label}##Button", icon, new Vector2(25 * ImGuiHelpers.GlobalScale), tooltip: tooltip))
+                    if(Button($"{label}##Button", icon, new Vector2(UiScale.Px(25)), tooltip: tooltip))
                     {
                         if(isExpanded)
                         {
@@ -199,7 +199,7 @@ public static partial class ImBrio
 
         float buttonWidth = 32;
         ImGui.SetNextItemWidth(buttonWidth);
-        if(ImGui.Button($"◀ ###{label}_decrease", new Vector2(25 * ImGuiHelpers.GlobalScale)))
+        if(ImGui.Button($"◀ ###{label}_decrease", new Vector2(UiScale.Px(25))))
         {
             value -= step;
             changed = true;
@@ -241,7 +241,7 @@ public static partial class ImBrio
 
         ImGui.SameLine();
         ImGui.SetNextItemWidth(buttonWidth);
-        if(ImGui.Button($"▶ ###{label}_increase", new Vector2(25 * ImGuiHelpers.GlobalScale)))
+        if(ImGui.Button($"▶ ###{label}_increase", new Vector2(UiScale.Px(25))))
         {
             value += step;
             changed = true;
@@ -270,9 +270,9 @@ public static partial class ImBrio
         if(InputManagerService.ActionKeysPressed(InputAction.Interface_IncrementLargeModifier))
             step *= 10;
 
-        float buttonWidth = 32 * ImGuiHelpers.GlobalScale;
+        float buttonWidth = UiScale.Px(32);
         ImGui.SetNextItemWidth(buttonWidth);
-        if(ImGui.Button($"◀ ###{label}_decrease", new Vector2(25 * ImGuiHelpers.GlobalScale)))
+        if(ImGui.Button($"◀ ###{label}_decrease", new Vector2(UiScale.Px(25))))
         {
             if(value - step <= min)
             {
@@ -348,7 +348,7 @@ public static partial class ImBrio
 
         ImGui.SameLine();
         ImGui.SetNextItemWidth(buttonWidth);
-        if(ImGui.Button($"▶ ###{label}_increase", new Vector2(25 * ImGuiHelpers.GlobalScale)))
+        if(ImGui.Button($"▶ ###{label}_increase", new Vector2(UiScale.Px(25))))
         {
             if(value + step >= max)
             {

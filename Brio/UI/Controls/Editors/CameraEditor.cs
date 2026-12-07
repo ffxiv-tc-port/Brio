@@ -24,12 +24,12 @@ public static class CameraEditor
         {
             using(ImRaii.PushColor(ImGuiCol.Button, UIConstants.Transparent))
             {
-                if(ImGui.Button("New Brio Camera"u8, new(155 * ImGuiHelpers.GlobalScale, 0)))
+                if(ImGui.Button("New Brio Camera"u8, new(UiScale.Px(155), 0)))
                 {
                     virtualCameraManager.CreateCamera(CameraType.Game);
                 }
 
-                if(ImGui.Button("New Free-Cam"u8, new(155 * ImGuiHelpers.GlobalScale, 0)))
+                if(ImGui.Button("New Free-Cam"u8, new(UiScale.Px(155), 0)))
                 {
                     virtualCameraManager.CreateCamera(CameraType.Free);
                 }

@@ -158,7 +158,7 @@ public class FileUIHelpers
 
                 using(ImRaii.Disabled(doExpression || doBody))
                 {
-                    if(ImBrio.Button("Import Options", FontAwesomeIcon.Cog, new(size.X, 25), centerTest: true, tooltip: "Import Options"))
+                    if(ImBrio.Button("Import Options", FontAwesomeIcon.Cog, UiScale.Px(new Vector2(size.X, 25)), centerTest: true, tooltip: "Import Options"))
                         ImGui.OpenPopup($"import_{tag}_optionsImportPoseMenuPopup");
                 }
 
