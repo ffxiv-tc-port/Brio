@@ -33,7 +33,7 @@ public static partial class ImBrio
             {
                 using(ImRaii.PushColor(ImGuiCol.Button, UIConstants.Transparent))
                 {
-                    if(Button($"{label}##Button", icon, new Vector2(25 * ImGuiHelpers.GlobalScale), tooltip: tooltip))
+                    if(Button($"{label}##Button", icon, new Vector2(UiScale.Px(25)), tooltip: tooltip))
                     {
                         if(isExpanded)
                         {
@@ -125,9 +125,14 @@ public static partial class ImBrio
         ImGui.SetNextItemWidth(entryWidth);
 
         changed |= ImGui.DragFloat($"##{label}_X", ref value.X, step / 10);
+        // 說明停用時也要出現，滾輪改值只在啟用時生效，所以兩個判斷分開寫。
+        if(ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+        {
+            using var tooltipAlpha = PushDisabledTooltipAlpha();
+            ImGui.SetTooltip($" X {toolTip ?? ""}");
+        }
         if(ImGui.IsItemHovered())
         {
-            ImGui.SetTooltip($" X {toolTip ?? ""}");
             float mouseWheel = ImGui.GetIO().MouseWheel / 10;
             if(mouseWheel != 0)
             {
@@ -141,9 +146,13 @@ public static partial class ImBrio
         ImGui.SetNextItemWidth(entryWidth);
 
         changed |= ImGui.DragFloat($"##{label}_Y", ref value.Y, step / 10);
+        if(ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+        {
+            using var tooltipAlpha = PushDisabledTooltipAlpha();
+            ImGui.SetTooltip($" Y {toolTip ?? ""}");
+        }
         if(ImGui.IsItemHovered())
         {
-            ImGui.SetTooltip($" Y {toolTip ?? ""}");
             float mouseWheel = ImGui.GetIO().MouseWheel / 10;
             if(mouseWheel != 0)
             {
@@ -157,9 +166,13 @@ public static partial class ImBrio
         ImGui.SetNextItemWidth(entryWidth);
 
         changed |= ImGui.DragFloat($"##{label}_Z", ref value.Z, step / 10);
+        if(ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+        {
+            using var tooltipAlpha = PushDisabledTooltipAlpha();
+            ImGui.SetTooltip($" Z {toolTip ?? ""}");
+        }
         if(ImGui.IsItemHovered())
         {
-            ImGui.SetTooltip($" Z {toolTip ?? ""}");
             float mouseWheel = ImGui.GetIO().MouseWheel / 10;
             if(mouseWheel != 0)
             {
@@ -186,7 +199,7 @@ public static partial class ImBrio
 
         float buttonWidth = 32;
         ImGui.SetNextItemWidth(buttonWidth);
-        if(ImGui.Button($"◀ ###{label}_decrease", new Vector2(25 * ImGuiHelpers.GlobalScale)))
+        if(ImGui.Button($"◀ ###{label}_decrease", new Vector2(UiScale.Px(25))))
         {
             value -= step;
             changed = true;
@@ -210,9 +223,14 @@ public static partial class ImBrio
         changed |= ImGui.DragFloat($"##{label}_drag", ref value, step / 10.0f);
         active |= ImGui.IsItemActive();
 
+        // 說明停用時也要出現，滾輪改值只在啟用時生效，所以兩個判斷分開寫。
+        if(ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+        {
+            using var tooltipAlpha = PushDisabledTooltipAlpha();
+            ImGui.SetTooltip($"{tooltip}");
+        }
         if(ImGui.IsItemHovered())
         {
-            ImGui.SetTooltip($"{tooltip}");
             float mouseWheel = ImGui.GetIO().MouseWheel / 10;
             if(mouseWheel != 0)
             {
@@ -223,7 +241,7 @@ public static partial class ImBrio
 
         ImGui.SameLine();
         ImGui.SetNextItemWidth(buttonWidth);
-        if(ImGui.Button($"▶ ###{label}_increase", new Vector2(25 * ImGuiHelpers.GlobalScale)))
+        if(ImGui.Button($"▶ ###{label}_increase", new Vector2(UiScale.Px(25))))
         {
             value += step;
             changed = true;
@@ -252,9 +270,9 @@ public static partial class ImBrio
         if(InputManagerService.ActionKeysPressed(InputAction.Interface_IncrementLargeModifier))
             step *= 10;
 
-        float buttonWidth = 32 * ImGuiHelpers.GlobalScale;
+        float buttonWidth = UiScale.Px(32);
         ImGui.SetNextItemWidth(buttonWidth);
-        if(ImGui.Button($"◀ ###{label}_decrease", new Vector2(25 * ImGuiHelpers.GlobalScale)))
+        if(ImGui.Button($"◀ ###{label}_decrease", new Vector2(UiScale.Px(25))))
         {
             if(value - step <= min)
             {
@@ -301,9 +319,14 @@ public static partial class ImBrio
         }
         active |= ImGui.IsItemActive();
 
+        // 說明停用時也要出現，滾輪改值只在啟用時生效，所以兩個判斷分開寫。
+        if(ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+        {
+            using var tooltipAlpha = PushDisabledTooltipAlpha();
+            ImGui.SetTooltip($"{tooltip}");
+        }
         if(ImGui.IsItemHovered())
         {
-            ImGui.SetTooltip($"{tooltip}");
             float mouseWheel = ImGui.GetIO().MouseWheel / 10;
             if(mouseWheel != 0)
             {
@@ -325,7 +348,7 @@ public static partial class ImBrio
 
         ImGui.SameLine();
         ImGui.SetNextItemWidth(buttonWidth);
-        if(ImGui.Button($"▶ ###{label}_increase", new Vector2(25 * ImGuiHelpers.GlobalScale)))
+        if(ImGui.Button($"▶ ###{label}_increase", new Vector2(UiScale.Px(25))))
         {
             if(value + step >= max)
             {

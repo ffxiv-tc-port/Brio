@@ -1,7 +1,10 @@
 ﻿using Dalamud.Configuration;
+using Newtonsoft.Json;
 
 namespace Brio.Config;
 
+// 設定檔欄位寫成 null 時沿用預設值,之後的程式碼就不必逐處判空。巢狀類別各自標同一個屬性。
+[JsonObject(ItemNullValueHandling = NullValueHandling.Ignore)]
 public class Configuration : IPluginConfiguration
 {
     public const int CurrentVersion = 4;

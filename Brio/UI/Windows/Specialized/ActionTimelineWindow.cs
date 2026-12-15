@@ -30,11 +30,6 @@ public class ActionTimelineWindow : Window, IDisposable
 
         _editor = new(_cutsceneManager, gPoseService, entityManager, physicsService, configurationService);
 
-        SizeConstraints = new WindowSizeConstraints
-        {
-            MaximumSize = new Vector2(270, 5000),
-            MinimumSize = new Vector2(430, 350)
-        };
 
         _gPoseService.OnGPoseStateChange += OnGPoseStateChange;
     }
@@ -52,6 +47,12 @@ public class ActionTimelineWindow : Window, IDisposable
         }
 
         return base.DrawConditions();
+    }
+
+    public override void PreDraw()
+    {
+        SizeConstraints = UiScale.WindowConstraints(new(430, 350), new(270, 5000));
+        base.PreDraw();
     }
 
     public override void Draw()

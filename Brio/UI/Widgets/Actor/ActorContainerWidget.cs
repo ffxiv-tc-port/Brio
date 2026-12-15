@@ -85,7 +85,7 @@ public class ActorContainerWidget(ActorContainerCapability capability) : Widget<
 
     public override void DrawBody()
     {
-        if(ImGui.BeginListBox($"###actorcontainerwidget_{Capability.Entity.Id}_list", new Vector2(-1, 150 * ImGuiHelpers.GlobalScale)))
+        if(ImGui.BeginListBox($"###actorcontainerwidget_{Capability.Entity.Id}_list", new Vector2(-1, UiScale.Px(150))))
         {
             foreach(var child in Capability.Entity.Children)
             {

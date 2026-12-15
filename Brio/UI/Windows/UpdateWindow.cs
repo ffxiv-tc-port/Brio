@@ -23,9 +23,8 @@ public class UpdateWindow : Window
     // Some code found here is inspired by CharacterSelect+
 
     private bool _scrollToTop = false;
-    private float _closeButtonWidth => 310f * ImGuiHelpers.GlobalScale;
+    private float _closeButtonWidth => UiScale.Px(310f);
 
-    private readonly List<string> _supporters = [];
     private readonly List<string> _contributors = [];
     private readonly ChangelogFile _changelogFile;
 
@@ -33,7 +32,6 @@ public class UpdateWindow : Window
     {
         Namespace = "brio_welcomewindow_namespace";
 
-        Size = new Vector2(710, 745);
 
         ShowCloseButton = false;
         AllowClickthrough = false;
@@ -43,17 +41,7 @@ public class UpdateWindow : Window
 
         string? line;
 
-        var kofiStream = ResourceProvider.Instance.GetRawResourceStream("Changelog.kofi.txt");
-        var patreonStream = ResourceProvider.Instance.GetRawResourceStream("Changelog.patreon.txt");
         var contributorsStream = ResourceProvider.Instance.GetRawResourceStream("Changelog.contributors.txt");
-
-        using var streamReader = new StreamReader(kofiStream, Encoding.UTF8, true, 128);
-        while((line = streamReader.ReadLine()) is not null)
-            _supporters.Add(line);
-
-        using var streamReader2 = new StreamReader(patreonStream, Encoding.UTF8, true, 128);
-        while((line = streamReader2.ReadLine()) is not null)
-            _supporters.Add(line);
 
         using var streamReader3 = new StreamReader(contributorsStream, Encoding.UTF8, true, 128);
         while((line = streamReader3.ReadLine()) is not null)
@@ -79,6 +67,7 @@ public class UpdateWindow : Window
     }
     public override void PreDraw()
     {
+        Size = UiScale.WindowPx(new Vector2(710, 745));
         ImGui.SetNextWindowPos(new Vector2((ImGui.GetIO().DisplaySize.X - Size!.Value.X) / 2, (ImGui.GetIO().DisplaySize.Y - Size!.Value.Y) / 2), ImGuiCond.Appearing);
 
         base.PreDraw();
@@ -92,8 +81,8 @@ public class UpdateWindow : Window
         var windowPos = ImGui.GetWindowPos();
         var windowPadding = ImGui.GetStyle().WindowPadding;
 
-        var headerWidth = 1000f - (windowPadding.X * 2 * ImGuiHelpers.GlobalScale);
-        var headerHeight = 500f * ImGuiHelpers.GlobalScale;
+        var headerWidth = 1000f - (windowPadding.X * 2 * UiScale.Factor);
+        var headerHeight = UiScale.Px(500f);
 
         var headerStart = windowPos - new Vector2(-1, 0);
 
@@ -103,7 +92,7 @@ public class UpdateWindow : Window
 
         // Calculate scaling to fill width and maintain aspect ratio
         var imageAspect = (float)image.Width / image.Height;
-        var scaledWidth = headerWidth / 1.4f * ImGuiHelpers.GlobalScale;
+        var scaledWidth = headerWidth / 1.4f * UiScale.Factor;
         var scaledHeight = scaledWidth / imageAspect;
 
         var imagePos = headerStart;
@@ -124,15 +113,10 @@ public class UpdateWindow : Window
         ImGui.Separator();
 
         // Buttons
-        var segmentSize = ImGui.GetWindowSize().X / 4.15f;
+        var segmentSize = ImGui.GetWindowSize().X / 3.1f;
         var buttonSize = new Vector2(segmentSize, ImGui.GetTextLineHeight() * 1.7f);
 
         ImGui.SetCursorPosY(ImGui.GetCursorPosY() + 10);
-
-        using(ImRaii.PushColor(ImGuiCol.Button, new Vector4(0, 224, 148, 200) / 255))
-            if(ImGui.Button("Support on KoFi", buttonSize))
-                Process.Start(new ProcessStartInfo { FileName = "https://ko-fi.com/minmoosexiv", UseShellExecute = true });
-        ImGui.SameLine();
 
         using(ImRaii.PushColor(ImGuiCol.Button, new Vector4(65, 90, 240, 200) / 255))
             if(ImGui.Button("Brio Community Discord", buttonSize))
@@ -156,12 +140,12 @@ public class UpdateWindow : Window
         ImBrio.VerticalPadding(10);
 
         // Selector
-        ImBrio.ButtonSelectorStrip("brio_changelog_selector", new Vector2(ImBrio.GetRemainingWidth(), ImBrio.GetLineHeight()), ref selected, [" Changelog ", "Supporters & Contributors"]);
+        ImBrio.ButtonSelectorStrip("brio_changelog_selector", new Vector2(ImBrio.GetRemainingWidth(), ImBrio.GetLineHeight()), ref selected, [" Changelog ", "Contributors"]);
 
         if(selected == 0)
         {
             using(ImRaii.PushColor(ImGuiCol.ChildBg, 0))
-            using(var c = ImRaii.Child("###brio_changelog", new Vector2(ImGui.GetWindowHeight() - 55 * ImGuiHelpers.GlobalScale, ImBrio.GetRemainingHeight() - 44), false,
+            using(var c = ImRaii.Child("###brio_changelog", new Vector2(ImGui.GetWindowHeight() - UiScale.Px(55), ImBrio.GetRemainingHeight() - 44), false,
                 Flags = ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoCollapse))
                 if(c.Success)
                 {
@@ -191,7 +175,7 @@ public class UpdateWindow : Window
             ImGui.Text("Maintained & Developed by: Minmoose. Originally Developed by: Asgard. Happy Posing!");
             ImBrio.VerticalPadding(10);
 
-            DrawSupporters();
+            DrawContributors();
         }
 
         ImGui.SetCursorPosX((ImGui.GetWindowSize().Y - _closeButtonWidth) / 2);
@@ -238,34 +222,16 @@ public class UpdateWindow : Window
         }
     }
 
-    public void DrawSupporters()
+    public void DrawContributors()
     {
-        var slotSizes = ImGui.GetContentRegionAvail() / new Vector2(2, .8f);
-        slotSizes.Y -= 144 * ImGuiHelpers.GlobalScale;
+        var slotSizes = ImGui.GetContentRegionAvail() / new Vector2(1, .8f);
+        slotSizes.Y -= UiScale.Px(144);
 
-        using(var leftGearGroup = ImRaii.Child("leftGroup", slotSizes))
+        using(var contributorsGroup = ImRaii.Child("contributorsGroup", slotSizes))
         {
-            if(leftGearGroup.Success)
+            if(contributorsGroup.Success)
             {
                 ImGui.Text("An enormous thank you to the following,");
-                ImGui.Text("people for their support on KoFi / Patreon!");
-
-                ImBrio.VerticalPadding(5);
-
-                foreach(var item in _supporters)
-                {
-                    ImGui.BulletText(item);
-                }
-            }
-        }
-
-        ImGui.SameLine();
-
-        using(var rightGearGroup = ImRaii.Child("rightGroup", slotSizes))
-        {
-            if(rightGearGroup.Success)
-            {
-                ImGui.Text("And another enormous thank you to the following,");
                 ImGui.Text("people for their contributions to Brio!");
 
                 ImBrio.VerticalPadding(5);

@@ -2,6 +2,7 @@
 using Brio.Files;
 using Brio.Game.GPose;
 using Brio.Game.Scene;
+using Brio.IPC;
 using Brio.MCDF.Game.Services;
 using Brio.Resources;
 using Brio.UI;
@@ -20,6 +21,12 @@ public class AutoSaveService : IDisposable
 {
     private readonly IDalamudPluginInterface _pluginInterface;
     private readonly IFramework _framework;
+    /// <summary>
+    /// 主執行緒轉派的卸載期閘門。🔴 <c>IFramework.RunOnFrameworkThread</c> 與<b>無延遲的</b>
+    /// <c>RunOnTick</c> 在 <c>IsFrameworkUnloading</c> 為真時會<b>就地在呼叫端執行緒</b>執行委派
+    /// ⇒ 轉派在那一瞬間完全失效。
+    /// </summary>
+    private readonly IpcFrameworkGate _gate;
     private readonly GPoseService _gPoseService;
     private readonly SceneService _sceneService;
     private readonly MCDFService _mCDFService;
@@ -30,6 +37,7 @@ public class AutoSaveService : IDisposable
     {
         _pluginInterface = pluginInterface;
         _framework = framework;
+        _gate = new IpcFrameworkGate(framework);
         _gPoseService = gPoseService;
         _sceneService = sceneService;
         _mCDFService = mCDFService;
@@ -72,7 +80,7 @@ public class AutoSaveService : IDisposable
     private void OnElapsed(object? sender, ElapsedEventArgs e)
     {
         if(IsEnabled)
-            _framework.RunOnFrameworkThread(AutoSave);
+            _gate.RunAsync("AutoSaveService.OnElapsed", AutoSave).Observe("自動存檔");
     }
 
     private void AutoSave()
@@ -115,24 +123,39 @@ public class AutoSaveService : IDisposable
 
                     foreach(var actor in scene.Actors)
                     {
-                        ResourceProvider.Instance.SaveFileDocument(Path.Combine(posespath, $"{actor.FriendlyName}.pose"), actor.PoseFile);
+                        var fileName = ToFileName(actor.FriendlyName);
+
+                        ResourceProvider.Instance.SaveFileDocument(Path.Combine(posespath, $"{fileName}.pose"), actor.PoseFile);
 
                         if(actor.HasChild && actor.Child?.PoseFile != null)
                         {
-                            ResourceProvider.Instance.SaveFileDocument(Path.Combine(posespath, $"{actor.FriendlyName}-Companion.pose"), actor.Child.PoseFile);
+                            ResourceProvider.Instance.SaveFileDocument(Path.Combine(posespath, $"{fileName}-Companion.pose"), actor.Child.PoseFile);
                         }
                     }
                 }
 
                 Brio.Log.Verbose($"AutoSaved!");
-
-                CleanOldSaves();
             }
             catch(Exception ex)
             {
                 Brio.Log.Error(ex, "Exception AutoSaving!");
             }
+            finally
+            {
+                // 存檔失敗也會留下資料夾，所以每次都要清。
+                CleanOldSaves();
+            }
         }
+    }
+
+    /// <summary>
+    /// 把演員名變成單一層的檔名。名稱可由改名框或場景檔帶入任意字元與長度；
+    /// 過長時保留尾端，因為用來區分同名演員的「(索引)」在最後。
+    /// </summary>
+    internal static string ToFileName(string actorName)
+    {
+        var safe = string.Join('_', actorName.Split(Path.GetInvalidFileNameChars()));
+        return safe.Length > 100 ? safe[^100..] : safe;
     }
 
     public void ShowAutoSaves()

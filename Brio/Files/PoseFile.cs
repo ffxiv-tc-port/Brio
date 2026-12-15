@@ -2,6 +2,7 @@
 using Brio.Config;
 using Brio.Core;
 using Brio.Entities;
+using Brio.UI;
 using Brio.Entities.Actor;
 using Brio.Files.Converters;
 using Brio.Game.Posing;
@@ -36,7 +37,7 @@ public class PoseFileInfo : AppliableActorFileInfoBase<PoseFile>
 
     public override void DrawActions(FileEntry fileEntry, bool isModal)
     {
-        if(ImBrio.Button("##pose_import_options_action", FontAwesomeIcon.Cog, new Vector2(25, 0), tooltip: "Import Options"))
+        if(ImBrio.Button("##pose_import_options_action", FontAwesomeIcon.Cog, new Vector2(UiScale.Px(25), 0), tooltip: "Import Options"))
         {
             ImGui.OpenPopup("import_options_popup_lib");
         }

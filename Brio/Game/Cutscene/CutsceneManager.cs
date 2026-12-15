@@ -12,6 +12,7 @@ using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Plugin.Services;
 using System;
 using System.Diagnostics;
+using System.IO;
 using System.Numerics;
 
 namespace Brio.Game.Cutscene;
@@ -65,6 +66,23 @@ public class CutsceneManager : IDisposable
     {
         if(newState == false && IsRunning)
             StopPlayback();
+    }
+
+    /// <summary>讀入 XAT 攝影機檔。讀不了時保留原本的檔、提示使用者並回傳 false。</summary>
+    public bool TryLoadCameraPath(string path)
+    {
+        try
+        {
+            using var reader = new BinaryReader(File.OpenRead(path));
+            CameraPath = new XATCameraFile(reader);
+            return true;
+        }
+        catch(Exception ex)
+        {
+            Brio.Log.Warning(ex, "Could not load the XAT camera file.");
+            Brio.NotifyError("無法讀取這個攝影機檔（不是 XAT 攝影機檔，或影格不足）。");
+            return false;
+        }
     }
 
     public void StartAllActors()
@@ -209,8 +227,9 @@ public class CutsceneManager : IDisposable
         {
             if(CameraSettings.Loop)
             {
+                // 只重設計時，從下一次更新開始播第一格；不可在這裡呼叫自己，影格播不動時會無限遞迴。
                 Stopwatch.Restart();
-                UpdateCamera();
+                VirtualCamera.FoV = CameraPath.CameraFrames[0].FoV;
             }
             else
             {

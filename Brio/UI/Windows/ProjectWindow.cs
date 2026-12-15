@@ -31,18 +31,18 @@ public class ProjectWindow : Window, IDisposable
         _gPoseService = gPoseService;
         _mCDFService = mCDFService;
 
-        WindowSizeConstraints constraints = new()
-        {
-            MinimumSize = new(600, 400),
-            MaximumSize = new(785, 435)
-        };
-        this.SizeConstraints = constraints;
 
         _gPoseService.OnGPoseStateChange += GPoseService_OnGPoseStateChange;
     }
 
     string currentActorName = string.Empty;
     string currentActorDis = string.Empty;
+    public override void PreDraw()
+    {
+        SizeConstraints = UiScale.WindowConstraints(new(600, 400), new(785, 435));
+        base.PreDraw();
+    }
+
     public override void Draw()
     {
         using(ImRaii.PushColor(ImGuiCol.Text, UIConstants.GizmoMagenta))
@@ -75,7 +75,7 @@ public class ProjectWindow : Window, IDisposable
 
                     using(ImRaii.Disabled(string.IsNullOrEmpty(currentActorName)))
                     {
-                        if(ImBrio.Button("Save Project", FontAwesomeIcon.Save, new(135, 0), centerTest: true, tooltip: "Save Project"))
+                        if(ImBrio.Button("Save Project", FontAwesomeIcon.Save, new(UiScale.Px(135), 0), centerTest: true, tooltip: "Save Project"))
                         {
                             _projectSystem.NewProject(currentActorName, currentActorDis);
 
@@ -132,7 +132,7 @@ public class ProjectWindow : Window, IDisposable
 
             using(ImRaii.Disabled(selectedItem is null))
             {
-                if(ImBrio.Button("Load", FontAwesomeIcon.FileImport, new(120, 0), centerTest: true, tooltip: "Load Project"))
+                if(ImBrio.Button("Load", FontAwesomeIcon.FileImport, new(UiScale.Px(120), 0), centerTest: true, tooltip: "Load Project"))
                 {
                     _projectSystem.LoadProject(selectedItem!, destroyAll);
                 }
@@ -174,7 +174,7 @@ public class ProjectWindow : Window, IDisposable
                 ImGui.Checkbox("###doDelete", ref doDelete);
                 ImGui.SameLine();
                 using(ImRaii.Disabled(doDelete == false))
-                    if(ImBrio.Button("Delete", FontAwesomeIcon.Trash, new(120, 0), centerTest: true, tooltip: "Delete Project"))
+                    if(ImBrio.Button("Delete", FontAwesomeIcon.Trash, new(UiScale.Px(120), 0), centerTest: true, tooltip: "Delete Project"))
                     {
                         _projectSystem.DeleteProject(selectedItem!);
                         selectedItem = null;

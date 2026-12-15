@@ -24,12 +24,12 @@ public static class CameraEditor
         {
             using(ImRaii.PushColor(ImGuiCol.Button, UIConstants.Transparent))
             {
-                if(ImGui.Button("New Brio Camera"u8, new(155 * ImGuiHelpers.GlobalScale, 0)))
+                if(ImGui.Button("New Brio Camera"u8, new(UiScale.Px(155), 0)))
                 {
                     virtualCameraManager.CreateCamera(CameraType.Game);
                 }
 
-                if(ImGui.Button("New Free-Cam"u8, new(155 * ImGuiHelpers.GlobalScale, 0)))
+                if(ImGui.Button("New Free-Cam"u8, new(UiScale.Px(155), 0)))
                 {
                     virtualCameraManager.CreateCamera(CameraType.Free);
                 }
@@ -310,15 +310,14 @@ public static class CameraEditor
                 {
                     if(success)
                     {
-                        cameraValues.CameraPath = path[0];
-
-                        string? folderPath = Path.GetDirectoryName(cameraValues.CameraPath);
+                        string? folderPath = Path.GetDirectoryName(path[0]);
                         if(folderPath is not null)
                         {
                             _configService.Configuration.LastXATPath = folderPath;
                             _configService.Save();
 
-                            _cutsceneManager.CameraPath = new XATCameraFile(new BinaryReader(File.OpenRead(cameraValues.CameraPath)));
+                            if(_cutsceneManager.TryLoadCameraPath(path[0]))
+                                cameraValues.CameraPath = path[0];
                         }
                     }
                     else
@@ -353,8 +352,7 @@ public static class CameraEditor
             ImGui.Checkbox("Hide Brio On Play  (Press 'Shift + B' to Stop Cutscene)", ref _cutsceneManager.CloseWindowsOnPlay);
 
             ImGui.Checkbox("###delay_Start", ref _cutsceneManager.DelayStart);
-            if(ImGui.IsItemHovered())
-                ImGui.SetTooltip("Start Delay");
+            ImBrio.SetItemTooltip("Start Delay");
 
             ImGui.SameLine();
             ImGui.SetNextItemWidth(MaxItemWidth);
@@ -375,8 +373,7 @@ public static class CameraEditor
             using(ImRaii.Disabled(_cutsceneManager.StartAllActorAnimationsOnPlay == false))
             {
                 ImGui.Checkbox("###animation_delay_Start", ref _cutsceneManager.DelayAnimationStart);
-                if(ImGui.IsItemHovered())
-                    ImGui.SetTooltip("Animation Start Delay");
+                ImBrio.SetItemTooltip("Animation Start Delay");
 
                 ImGui.SameLine();
                 ImGui.SetNextItemWidth(MaxItemWidth);

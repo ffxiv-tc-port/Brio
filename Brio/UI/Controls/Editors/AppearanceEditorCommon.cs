@@ -1,5 +1,6 @@
 ﻿using Brio.Capabilities.Actor;
 using Brio.Game.Actor.Appearance;
+using Brio.Game.Core;
 using Brio.UI.Controls.Selectors;
 using Brio.UI.Controls.Stateless;
 using Dalamud.Bindings.ImGui;
@@ -34,7 +35,7 @@ public static class AppearanceEditorCommon
     private const string _collectionLabelDesign = "Design";
     private const string _collectionLabelProfile = "Profile";
 
-    private static float _lableWidth => ImGui.CalcTextSize(_collectionLabel).X - (44 * ImGuiHelpers.GlobalScale) + 125;
+    private static float _lableWidth => ImGui.CalcTextSize(_collectionLabel).X - UiScale.Px(44) + UiScale.Px(125);
 
     //
 
@@ -62,7 +63,7 @@ public static class AppearanceEditorCommon
 
         var currentCollection = capability.CurrentCollection;
 
-        ImGui.SetNextItemWidth(_lableWidth * ImGuiHelpers.GlobalScale);
+        ImGui.SetNextItemWidth(_lableWidth);
 
         using(var combo = ImRaii.Combo(_collectionLabel, currentCollection))
         {
@@ -122,7 +123,7 @@ public static class AppearanceEditorCommon
 
         var currentDesign = capability.CurrentDesign;
 
-        ImGui.SetNextItemWidth(_lableWidth * ImGuiHelpers.GlobalScale);
+        ImGui.SetNextItemWidth(_lableWidth);
 
         using(ImRaii.Disabled(capability.HasMCDF))
         using(var combo = ImRaii.Combo(_collectionLabelDesign, "Apply Design"))
@@ -186,7 +187,7 @@ public static class AppearanceEditorCommon
 
         ImBrio.VerticalPadding(1);
 
-        if(ImGui.Button("C+", new Vector2(25 * ImGuiHelpers.GlobalScale)))
+        if(ImGui.Button("C+", new Vector2(UiScale.Px(25))))
         {
             capability.CustomizePlusService.OpenCustomizePlus();
         }
@@ -194,7 +195,7 @@ public static class AppearanceEditorCommon
         ImBrio.AttachToolTip("Open Customize+");
         ImGui.SameLine();
 
-        ImGui.SetNextItemWidth(_lableWidth * ImGuiHelpers.GlobalScale);
+        ImGui.SetNextItemWidth(_lableWidth);
 
         if(capability.SelectedDesign.name is null)
         {
@@ -286,7 +287,7 @@ public static class AppearanceEditorCommon
 
         if(_globalNpcSelector.SelectionChanged && _globalNpcSelector.Selected != null)
         {
-            _ = capability.SetAppearance(_globalNpcSelector.Selected.Appearance, options);
+            capability.SetAppearance(_globalNpcSelector.Selected.Appearance, options).Observe("套用 NPC 外觀");
             return true;
         }
 

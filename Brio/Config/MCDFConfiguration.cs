@@ -1,4 +1,5 @@
 ﻿using Brio.MCDF.API.Data.Enum;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -6,6 +7,7 @@ using System.Linq;
 
 namespace Brio.Config;
 
+[JsonObject(ItemNullValueHandling = NullValueHandling.Ignore)]
 public class MCDFConfiguration
 {
     public string LastSavedCharaDataLocation { get; set; } = string.Empty;
@@ -19,17 +21,20 @@ public class MCDFConfiguration
 // This is all very not necessary 
 //
 
+[JsonObject(ItemNullValueHandling = NullValueHandling.Ignore)]
 public class XivDataStorageConfig
 {
     public ConcurrentDictionary<string, Dictionary<string, List<ushort>>> BonesDictionary { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public int Version { get; set; } = 0;
 }
 
+[JsonObject(ItemNullValueHandling = NullValueHandling.Ignore)]
 public class TransientConfig
 {
     public Dictionary<string, TransientPlayerConfig> TransientConfigs { get; set; } = [];
     public int Version { get; set; } = 1;
 
+    [JsonObject(ItemNullValueHandling = NullValueHandling.Ignore)]
     public class TransientPlayerConfig
     {
         public List<string> GlobalPersistentCache { get; set; } = [];

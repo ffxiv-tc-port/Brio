@@ -31,11 +31,12 @@ public class PosingTransformWindow : Window
         _cameraService = cameraService;
         _posingService = posingService;
 
-        SizeConstraints = new WindowSizeConstraints
-        {
-            MaximumSize = new Vector2(350, 850),
-            MinimumSize = new Vector2(200, 150)
-        };
+    }
+
+    public override void PreDraw()
+    {
+        SizeConstraints = UiScale.WindowConstraints(new(200, 150), new(350, 850));
+        base.PreDraw();
     }
 
     public override bool DrawConditions()
@@ -92,8 +93,7 @@ public class PosingTransformWindow : Window
                 posing.Selected = new BonePoseInfoId(parentBone!.Name, parentBone!.PartialId, PoseInfoSlot.Character);
         }
 
-        if(ImGui.IsItemHovered())
-            ImGui.SetTooltip("Select Parent");
+        ImBrio.SetItemTooltip("Select Parent");
 
         // Clear Selection
         ImGui.SameLine();
@@ -103,8 +103,7 @@ public class PosingTransformWindow : Window
                 posing.ClearSelection();
         }
 
-        if(ImGui.IsItemHovered())
-            ImGui.SetTooltip("Clear Selection");
+        ImBrio.SetItemTooltip("Clear Selection");
     }
 
     private unsafe void DrawGizmo()

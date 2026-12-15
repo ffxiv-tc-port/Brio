@@ -53,6 +53,10 @@ public partial class XATCameraFile
             CameraFrames.Add(new(i, position, rotation, fov));
         }
 
+        // 播放至少要有「上一格」與「下一格」，所以建構成功就保證有兩格以上。
+        if(CameraFrames.Count < 2)
+            throw new InvalidDataException($"XAT camera file has {CameraFrames.Count} keyframe(s), need at least 2");
+
         CameraFrames = [.. CameraFrames.OrderBy(x => x.Frame)];
     }
 }

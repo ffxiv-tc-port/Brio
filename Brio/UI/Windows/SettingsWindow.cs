@@ -1,4 +1,5 @@
 using Brio.Config;
+using Brio.Game.Posing;
 using Brio.Input;
 using Brio.IPC;
 using Brio.Resources;
@@ -42,7 +43,6 @@ public class SettingsWindow : Window
         _brioIPCService = brioIPCService;
         _customizePlusService = customizePlusService;
 
-        Size = new Vector2(500, 550);
     }
 
     private bool _isModal = false;
@@ -61,6 +61,7 @@ public class SettingsWindow : Window
 
     public override void PreDraw()
     {
+        Size = UiScale.WindowPx(new Vector2(500, 550));
         ImGui.SetNextWindowPos(new Vector2((ImGui.GetIO().DisplaySize.X - Size!.Value.X) / 2, (ImGui.GetIO().DisplaySize.Y - Size!.Value.Y) / 2), ImGuiCond.Appearing);
 
         base.PreDraw();
@@ -83,14 +84,14 @@ public class SettingsWindow : Window
             {
                 DrawLibrarySection();
 
-                if(ImBrio.Button("Close", FontAwesomeIcon.Times, new Vector2(100, 0)))
+                if(ImBrio.Button("關閉", FontAwesomeIcon.Times, new Vector2(UiScale.Px(100), 0)))
                 {
                     IsOpen = false;
                 }
             }
             else
             {
-                ImBrio.ButtonSelectorStrip("settings_filters_selector", new Vector2(ImBrio.GetRemainingWidth(), ImBrio.GetLineHeight()), ref selected, ["General", "IPC", "Posing", "Library", "Auto-Save", "Input", "Advanced"]);
+                ImBrio.ButtonSelectorStrip("settings_filters_selector", new Vector2(ImBrio.GetRemainingWidth(), ImBrio.GetLineHeight()), ref selected, ["一般", "插件整合", "姿勢", "資料庫", "自動存檔", "按鍵", "進階"]);
 
                 using(var child = ImRaii.Child("###settingsPane"))
                 {
@@ -377,6 +378,16 @@ public class SettingsWindow : Window
             }
             ImGui.Text($"Brio IPC Status: {(_brioIPCService.IsIPCEnabled ? "Active" : "Inactive")}");
 
+            bool allowFreezePhysicsIpc = _configurationService.Configuration.IPC.AllowFreezePhysicsIPC;
+            if(ImGui.Checkbox("允許別的插件凍結物理（記憶體修補）", ref allowFreezePhysicsIpc))
+            {
+                _configurationService.Configuration.IPC.AllowFreezePhysicsIPC = allowFreezePhysicsIpc;
+                _configurationService.ApplyChange();
+            }
+            ImBrio.AttachToolTip("開啟後,別的插件可以經由 IPC(Brio.FreezePhysics)在集體動作中凍結物理。\n" +
+                "關閉時這個呼叫一律被拒絕(回傳失敗),Brio 自己的「Freeze Physics」按鈕不受影響。"
+                + ImBrio.TooltipSeparator + PhysicsService.TcPatchWarning);
+
             bool enableWebApi = _configurationService.Configuration.IPC.AllowWebAPI;
             if(ImGui.Checkbox("Enable Brio API", ref enableWebApi))
             {
@@ -548,8 +559,6 @@ public class SettingsWindow : Window
             {
                 _configurationService.Configuration.Posing.LightCircleNormalColor = ImGui.ColorConvertFloat4ToU32(lightCircleNormalColor);
                 _configurationService.ApplyChange();
-
-                Brio.Log.Error($"{ImGui.ColorConvertFloat4ToU32(lightCircleNormalColor)}");
             }
 
             Vector4 lightCircleHoveredColor = ImGui.ColorConvertU32ToFloat4(_configurationService.Configuration.Posing.LightCircleHoveredColor);
@@ -683,7 +692,7 @@ public class SettingsWindow : Window
 
             using(ImRaii.Disabled(!resetSettings))
             {
-                if(ImGui.Button("Reset Settings to Default", new(170 * ImGuiHelpers.GlobalScale, 0)))
+                if(ImGui.Button("Reset Settings to Default", new(UiScale.Px(170), 0)))
                 {
                     _configurationService.Reset();
                     resetSettings = false;

@@ -1,7 +1,10 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 
 namespace Brio.Config;
+
+[JsonObject(ItemNullValueHandling = NullValueHandling.Ignore)]
 public class LibraryConfiguration
 {
     public float IconSize { get; set; } = 120;

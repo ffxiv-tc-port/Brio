@@ -3,8 +3,10 @@ using Brio.Game.GPose;
 using Brio.Input;
 using Brio.Resources;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Utility;
 using Dalamud.Interface.Windowing;
 using System;
+using System.Numerics;
 
 namespace Brio.UI.Windows.Specialized;
 
@@ -33,21 +35,21 @@ public class KeyBindPromptWindow : Window, IDisposable
         if(Position == null)
             return;
 
-        ImGui.SetCursorPosY(50);
+        ImGui.SetCursorPosY(UiScale.Px(50));
 
         foreach(var evt in Enum.GetValues<InputOverlayAction>())
         {
             var actualEvt = (InputAction)evt;
             var bind = _configurationService.Configuration.InputManager.KeyBindings[actualEvt].ToString();
 
-            ImGui.SetCursorPosX(20);
+            ImGui.SetCursorPosX(UiScale.Px(20));
 
             string evtText = Localize.Get($"keys.{evt}") ?? evt.ToString();
             ImGui.Text($"{bind} : {evtText}");
         }
 
-        float height = ImGui.GetCursorPosY() + 10;
-        this.Size = new(400, height);
+        float height = ImGui.GetCursorPosY() + UiScale.Px(10);
+        this.Size = new Vector2(UiScale.Px(400), height) / ImGuiHelpers.GlobalScale;
 
         float y = ImGui.GetIO().DisplaySize.Y - height;
         this.Position = new(-10, y + 5);

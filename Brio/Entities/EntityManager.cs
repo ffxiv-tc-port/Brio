@@ -94,7 +94,8 @@ public unsafe partial class EntityManager(IServiceProvider serviceProvider, Conf
         entity.Parent?.RemoveChild(entity);
         if(dispose)
         {
-            foreach(var child in entity.Children)
+            // 子實體拆下時會把自己從這份清單移除，所以要走訪複本。
+            foreach(var child in entity.Children.ToArray())
                 DetachEntity(child, true);
 
             entity.Dispose();

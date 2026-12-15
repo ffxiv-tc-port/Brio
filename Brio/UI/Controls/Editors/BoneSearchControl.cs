@@ -21,7 +21,7 @@ public class BoneSearchControl
             ImGui.SetNextItemWidth(-1);
             ImGui.InputText("###search_term", ref _searchTerm, 256);
 
-            using(var child = ImRaii.Child("###bone_search_editor_child", new Vector2(400, ImGui.GetTextLineHeight() * 25f), true))
+            using(var child = ImRaii.Child("###bone_search_editor_child", new Vector2(UiScale.Px(400), ImGui.GetTextLineHeight() * 25f), true))
             {
                 if(child.Success)
                 {

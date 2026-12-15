@@ -3,6 +3,7 @@ using Brio.Game.GPose;
 using Brio.Game.Scene;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
+using Dalamud.Utility;
 using MessagePack;
 using System;
 using System.Collections.Generic;
@@ -109,7 +110,21 @@ public class ProjectSystem : IDisposable
         {
             var bytes = File.ReadAllBytes(BrioDataPath);
 
-            BrioProjects = MessagePackSerializer.Deserialize<BrioProjects>(bytes);
+            try
+            {
+                BrioProjects = MessagePackSerializer.Deserialize<BrioProjects>(bytes)
+                    ?? throw new InvalidDataException("索引內容是空值");
+                BrioProjects.Projects ??= [];
+            }
+            catch(Exception ex) when(ex is MessagePackSerializationException or InvalidDataException)
+            {
+                // 本方法在 DI 啟動時執行,往外擲＝整個插件沒有視窗也沒有指令,所以壞檔改名留底後從空清單開始。
+                // 改名失敗就照樣往外擲:留著原檔繼續跑的話,下一次存檔會把它蓋掉。
+                var kept = $"{BrioDataPath}.corrupt-{DateTime.Now:yyyyMMdd-HHmmss}";
+                File.Move(BrioDataPath, kept);
+                BrioProjects = new BrioProjects();
+                Brio.Log.Error(ex, $"專案索引讀不出來,已改名保留為 {Path.GetFileName(kept)},這次從空清單開始。專案檔(.brioproj)本身沒有動。");
+            }
         }
     }
 
@@ -117,7 +132,8 @@ public class ProjectSystem : IDisposable
     {
         byte[] bytes = MessagePackSerializer.Serialize(BrioProjects);
 
-        File.WriteAllBytes(BrioDataPath, bytes);
+        // 專案索引只有這一份：先寫暫存檔再換名，寫到一半中斷時仍是上一份完整內容。
+        FilesystemUtil.WriteAllBytesSafe(BrioDataPath, bytes);
     }
 
     public void DeleteAllProjects()

@@ -1,9 +1,11 @@
 ﻿using Brio.Input;
 using Dalamud.Game.ClientState.Keys;
+using Newtonsoft.Json;
 using System.Collections.Generic;
 
 namespace Brio.Config;
 
+[JsonObject(ItemNullValueHandling = NullValueHandling.Ignore)]
 public class InputManagerConfiguration
 {
     protected static readonly Dictionary<InputAction, KeyConfig> _defaultKeyBindings = new()

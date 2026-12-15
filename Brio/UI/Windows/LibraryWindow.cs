@@ -1,6 +1,7 @@
 ﻿using Brio.Config;
 using Brio.Entities;
 using Brio.Files;
+using Brio.Game.Core;
 using Brio.Game.GPose;
 using Brio.Game.Posing;
 using Brio.Game.Types;
@@ -17,6 +18,7 @@ using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin.Services;
+using System.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -105,12 +107,6 @@ public class LibraryWindow : Window
     {
         this.Namespace = "brio_library_namespace";
 
-        WindowSizeConstraints constraints = new()
-        {
-            MinimumSize = MinimumSize,
-            MaximumSize = ImGui.GetIO().DisplaySize
-        };
-        this.SizeConstraints = constraints;
 
         _configurationService = configurationService;
         _libraryManager = libraryManager;
@@ -246,7 +242,12 @@ public class LibraryWindow : Window
         }
     }
 
-    public new void Toggle()
+    /// <summary>
+    /// 開啟資料庫視窗；已經開著就關掉。
+    /// 刻意不叫 <c>Toggle</c>：基底類別 <c>Window</c> 本身就有一個 <c>Toggle()</c>， 它不是 virtual，而且只做 <c>IsOpen ^= true</c>。
+    /// 改名之後，走錯的呼叫端在編譯期就會被抓出來。
+    /// </summary>
+    public void ToggleOpen()
     {
         if(IsOpen)
         {
@@ -294,6 +295,12 @@ public class LibraryWindow : Window
         return base.DrawConditions();
     }
 
+    public override void PreDraw()
+    {
+        SizeConstraints = new WindowSizeConstraints { MinimumSize = UiScale.WindowPx(MinimumSize), MaximumSize = ImGui.GetIO().DisplaySize };
+        base.PreDraw();
+    }
+
     public override void Draw()
     {
         DrawLibrary();
@@ -306,7 +313,7 @@ public class LibraryWindow : Window
 
         ImGui.OpenPopup($"Import {_modalFilter.Name}##brio_library_popup");
 
-        ImGui.SetNextWindowSizeConstraints(MinimumSize, ImGui.GetIO().DisplaySize);
+        ImGui.SetNextWindowSizeConstraints(UiScale.Px(MinimumSize), ImGui.GetIO().DisplaySize);
 
         using(var popup = ImRaii.PopupModal($"Import {_modalFilter.Name}##brio_library_popup"))
         {
@@ -341,7 +348,7 @@ public class LibraryWindow : Window
             {
                 ImGui.SameLine();
 
-                if(ImBrio.Button("Browse for File", FontAwesomeIcon.FolderOpen, new Vector2(155, 0)))
+                if(ImBrio.Button("Browse for File", FontAwesomeIcon.FolderOpen, new Vector2(UiScale.Px(155), 0)))
                     DoBrowse();
 
                 if(ImGui.IsItemHovered())
@@ -465,7 +472,7 @@ public class LibraryWindow : Window
 
                     if(isPoseModal)
                     {
-                        if(ImBrio.Button("##importPoseOptionButton", FontAwesomeIcon.Cog, new Vector2(25, 0), tooltip: "Import Options"))
+                        if(ImBrio.Button("##importPoseOptionButton", FontAwesomeIcon.Cog, new Vector2(UiScale.Px(25), 0), tooltip: "Import Options"))
                         {
                             ImGui.OpenPopup("import_options_popup_lib");
                         }
@@ -485,7 +492,7 @@ public class LibraryWindow : Window
                     if(doDisable)
                         ImGui.BeginDisabled();
 
-                    if(ImBrio.Button("Import", FontAwesomeIcon.Check, new Vector2(100, 0)))
+                    if(ImBrio.Button("Import", FontAwesomeIcon.Check, new Vector2(UiScale.Px(100), 0)))
                     {
                         if(_selected != null)
                         {
@@ -498,7 +505,7 @@ public class LibraryWindow : Window
 
                     ImGui.SameLine();
 
-                    if(ImBrio.Button("Cancel", FontAwesomeIcon.Times, new Vector2(100, 0)))
+                    if(ImBrio.Button("Cancel", FontAwesomeIcon.Times, new Vector2(UiScale.Px(100), 0)))
                     {
                         Close();
                     }
@@ -611,8 +618,9 @@ public class LibraryWindow : Window
     {
         float lineHeight = ImBrio.GetLineHeight();
 
-        ImGui.PushStyleColor(ImGuiCol.ChildBg, ImGui.GetColorU32(ImGuiCol.FrameBg));
-        ImGui.PushStyleVar(ImGuiStyleVar.ChildRounding, ImGui.GetStyle().FrameRounding);
+        // 路徑列整個在畫面外時下面會提早返回，所以用 using 保證彈回。
+        using var childBg = ImRaii.PushColor(ImGuiCol.ChildBg, ImGui.GetColorU32(ImGuiCol.FrameBg));
+        using var childRounding = ImRaii.PushStyle(ImGuiStyleVar.ChildRounding, ImGui.GetStyle().FrameRounding);
 
         if(width == -1)
             width = ImBrio.GetRemainingWidth();
@@ -687,10 +695,7 @@ public class LibraryWindow : Window
                             ReScan();
                         }
 
-                        if(ImGui.IsItemHovered())
-                        {
-                            ImGui.SetTooltip("Scan all library sources and refresh the view");
-                        }
+                        ImBrio.SetItemTooltip("Scan all library sources and refresh the view");
                     }
                 }
             }
@@ -698,9 +703,6 @@ public class LibraryWindow : Window
         catch
         {
         }
-
-        ImGui.PopStyleVar();
-        ImGui.PopStyleColor();
     }
 
     private unsafe void DrawSearch()
@@ -1056,7 +1058,7 @@ public class LibraryWindow : Window
 
     private void DrawFooter()
     {
-        if(ImBrio.Button("Add new source", FontAwesomeIcon.None, new Vector2(100, 0)))
+        if(ImBrio.Button("Add new source", FontAwesomeIcon.None, new Vector2(UiScale.Px(100), 0)))
         {
             if(_isModal)
             {
@@ -1141,7 +1143,10 @@ public class LibraryWindow : Window
         }
     }
 
-    public async void ReScan()
+    // 刻意不是 async void:那種寫法的未處理例外不會進任何 Task,而是直接變成行程層級的未處理例外。
+    public void ReScan() => ReScanAsync().Observe("資料庫重新掃描");
+
+    private async Task ReScanAsync()
     {
         _isRescanning = true;
 

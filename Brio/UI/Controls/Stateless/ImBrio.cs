@@ -28,7 +28,7 @@ public static partial class ImBrio
     [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
     public static bool FontIconButton(FontAwesomeIcon icon)
     {
-        return FontIconButton(icon, new(25 * ImGuiHelpers.GlobalScale));
+        return FontIconButton(icon, new(UiScale.Px(25)));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
@@ -60,7 +60,7 @@ public static partial class ImBrio
 
         using(ImRaii.PushFont(UiBuilder.IconFont))
         {
-            if(ImGui.Button($"{icon.ToIconString()}###{id}", new Vector2(25 * ImGuiHelpers.GlobalScale)))
+            if(ImGui.Button($"{icon.ToIconString()}###{id}", new Vector2(UiScale.Px(25))))
                 wasClicked = true;
         }
 
@@ -101,7 +101,7 @@ public static partial class ImBrio
 
         using(ImRaii.PushFont(UiBuilder.IconFont))
         {
-            if(ImGui.Button($"{icon.ToIconString()}###{id}", size.Value * ImGuiHelpers.GlobalScale))
+            if(ImGui.Button($"{icon.ToIconString()}###{id}", UiScale.Px(size.Value)))
                 wasClicked = true;
         }
 
@@ -132,7 +132,7 @@ public static partial class ImBrio
         bool clicked;
 
         // for consistency, hard-code this
-        float iconWidth = 40;
+        float iconWidth = UiScale.Px(40);
         float textWidth = ImGui.CalcTextSize(label).X;
         float innerWidth = iconWidth + ImGui.GetStyle().ItemInnerSpacing.X + textWidth;
         float neededWidth = innerWidth + (ImGui.GetStyle().FramePadding.X * 2);
@@ -195,15 +195,14 @@ public static partial class ImBrio
         if(isToggled)
             ImGui.PushStyleColor(ImGuiCol.Button, toggledColor);
 
-        bool clicked = ImGui.Button(lable, size * ImGuiHelpers.GlobalScale);
+        bool clicked = ImGui.Button(lable, UiScale.Px(size));
 
         if(isToggled)
             ImGui.PopStyleColor();
 
         if(string.IsNullOrEmpty(hoverText) == false)
         {
-            if(ImGui.IsItemHovered())
-                ImGui.SetTooltip(hoverText);
+            SetItemTooltip(hoverText);
         }
 
         return clicked;
@@ -226,7 +225,7 @@ public static partial class ImBrio
 
         using(ImRaii.PushFont(UiBuilder.IconFont))
         {
-            if(ImGui.Button($"{icon.ToIconString()}###{id}", size * ImGuiHelpers.GlobalScale))
+            if(ImGui.Button($"{icon.ToIconString()}###{id}", UiScale.Px(size)))
                 clicked = true;
         }
 
@@ -235,8 +234,7 @@ public static partial class ImBrio
 
         if(string.IsNullOrEmpty(hoverText) == false)
         {
-            if(ImGui.IsItemHovered())
-                ImGui.SetTooltip(hoverText);
+            SetItemTooltip(hoverText);
         }
 
         return clicked;
@@ -324,6 +322,9 @@ public static partial class ImBrio
     {
         if(ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
         {
+            // 呼叫端常在 BeginDisabled 區段內（Style.Alpha 已乘上 DisabledAlpha），不推回 1 說明框會跟著變淡；
+            // 下面的 Disabled(false) 不會解除外層停用，所以要另外推。
+            using var tooltipAlpha = ImRaii.PushStyle(ImGuiStyleVar.Alpha, 1f);
             using(ImRaii.Disabled(false))
             {
                 using(ImRaii.Tooltip())
@@ -347,14 +348,34 @@ public static partial class ImBrio
             }
         }
     }
+
+    /// <summary>替上一個項目畫 SetTooltip 說明；項目停用時也畫。</summary>
+    /// <remarks>啟用時與 <c>if(ImGui.IsItemHovered()) ImGui.SetTooltip(text)</c> 完全相同。</remarks>
+    public static void SetItemTooltip(string text)
+    {
+        if(ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+        {
+            using var tooltipAlpha = PushDisabledTooltipAlpha();
+            ImGui.SetTooltip(text);
+        }
+    }
+
+    /// <summary>接在 <c>IsItemHovered(AllowWhenDisabled)</c> 為真之後：上一個項目停用才把 Alpha 推回 1，啟用時不推。</summary>
+    /// <remarks>
+    /// 此時不帶旗標的 <c>IsItemHovered()</c> 為假 ⇔ 項目停用（兩者只差停用判斷）。
+    /// 停用區段裡 Style.Alpha 已乘上 DisabledAlpha，不推回 1 說明框會跟著變淡。
+    /// </remarks>
+    public static ImRaii.Style PushDisabledTooltipAlpha()
+        => ImRaii.PushStyle(ImGuiStyleVar.Alpha, 1f, !ImGui.IsItemHovered());
+
     [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
     public static void VerticalPadding(float leng)
     {
-        ImGui.SetCursorPosY(ImGui.GetCursorPosY() + leng * ImGuiHelpers.GlobalScale);
+        ImGui.SetCursorPosY(ImGui.GetCursorPosY() + UiScale.Px(leng));
     }
     [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
     public static void HorizontalPadding(float leng)
     {
-        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + leng * ImGuiHelpers.GlobalScale);
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + UiScale.Px(leng));
     }
 }

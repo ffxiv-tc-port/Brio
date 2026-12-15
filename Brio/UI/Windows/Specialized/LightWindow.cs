@@ -32,12 +32,6 @@ public class LightWindow : Window, IDisposable
         _configService = configService;
         _lightingService = lightingService;
 
-        WindowSizeConstraints constraints = new()
-        {
-            MinimumSize = new(250, 300),
-            MaximumSize = new(355, 750)
-        };
-        this.SizeConstraints = constraints;
 
         _gPoseService.OnGPoseStateChange += OnGPoseStateChange;
     }
@@ -48,6 +42,12 @@ public class LightWindow : Window, IDisposable
     }
 
     bool state = false;
+    public override void PreDraw()
+    {
+        SizeConstraints = UiScale.WindowConstraints(new(250, 300), new(355, 750));
+        base.PreDraw();
+    }
+
     public override void Draw()
     {
         ImBrio.VerticalPadding(2);

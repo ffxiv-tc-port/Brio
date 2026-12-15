@@ -41,7 +41,7 @@ public static partial class ImBrio
         ImGui.PushStyleColor(ImGuiCol.ButtonActive, 0);
         using(ImRaii.PushFont(UiBuilder.IconFont))
         {
-            ImGui.Button(icon.ToIconString(), new(25 * ImGuiHelpers.GlobalScale, 0));
+            ImGui.Button(icon.ToIconString(), new(UiScale.Px(25), 0));
         }
         ImGui.PopStyleColor();
         ImGui.PopStyleColor();
