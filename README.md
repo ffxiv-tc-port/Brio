@@ -1,3 +1,5 @@
+> 本插件已於 2026-12 退役，不再更新。
+
 # Brio
 
 [Etheirys/Brio](https://github.com/Etheirys/Brio) 的台服移植版。
